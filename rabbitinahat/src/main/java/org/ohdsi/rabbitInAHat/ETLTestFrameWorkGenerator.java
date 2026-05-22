@@ -24,7 +24,6 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -67,7 +66,7 @@ public class ETLTestFrameWorkGenerator {
 	void generate(ETL etl, String filename) {
 		this.etl = etl;
 
-		Path path = Paths.get(filename);
+		Path path = Path.of(filename);
 		try (BufferedWriter bw = Files.newBufferedWriter(path, StandardCharsets.UTF_8);
 			 PrintWriter writer = new PrintWriter(bw)) {
 			this.writer = writer;

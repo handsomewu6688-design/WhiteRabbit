@@ -17,11 +17,14 @@
  ******************************************************************************/
 package org.ohdsi.rabbitInAHat;
 
+import java.io.Serial;
+
 import javax.swing.JTextArea;
 import javax.swing.UIManager;
 
 public class DescriptionTextArea extends JTextArea {
 
+	@Serial
 	private static final long	serialVersionUID	= -3065135241375027552L;
 
 	public DescriptionTextArea(String text) {

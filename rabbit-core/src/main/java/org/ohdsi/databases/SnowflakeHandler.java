@@ -78,11 +78,11 @@ public enum SnowflakeHandler implements JdbcStorageHandler {
         String warehouse = configuration.getValue(SNOWFLAKE_WAREHOUSE);
         DbSettings dbSettings = new DbSettings();
         dbSettings.dbType = DbType.SNOWFLAKE;
-        dbSettings.server = String.format("https://%s.snowflakecomputing.com", configuration.getValue(SNOWFLAKE_ACCOUNT));
-        dbSettings.database = String.format("%s.%s.%s",
-                warehouse,
-                configuration.getValue(SNOWFLAKE_DATABASE),
-                configuration.getValue(SNOWFLAKE_SCHEMA));
+        dbSettings.server = "https://%s.snowflakecomputing.com".formatted(configuration.getValue(SNOWFLAKE_ACCOUNT));
+        dbSettings.database = "%s.%s.%s".formatted(
+			warehouse,
+			configuration.getValue(SNOWFLAKE_DATABASE),
+			configuration.getValue(SNOWFLAKE_SCHEMA));
         dbSettings.domain = dbSettings.database;
         dbSettings.user = configuration.getValue(SNOWFLAKE_USER);
         dbSettings.password = configuration.getValue(SNOWFLAKE_PASSWORD);
@@ -97,22 +97,22 @@ public enum SnowflakeHandler implements JdbcStorageHandler {
     }
 
     public String getUseQuery(String ignoredDatabase) {
-        String useQuery = String.format("USE WAREHOUSE %s;", configuration.getValue(SNOWFLAKE_WAREHOUSE));
+        String useQuery = "USE WAREHOUSE %s;".formatted(configuration.getValue(SNOWFLAKE_WAREHOUSE));
         logger.info("SnowFlakeHandler will execute query: {}", useQuery);
         return useQuery;
     }
 
     @Override
     public String getTableSizeQuery(String tableName) {
-        return String.format("SELECT COUNT(*) FROM %s;", resolveTableName(tableName));
+        return "SELECT COUNT(*) FROM %s;".formatted(resolveTableName(tableName));
     }
 
     public String getRowSampleQuery(String tableName, long rowCount, long sampleSize) {
-        return String.format("SELECT * FROM %s ORDER BY RANDOM() LIMIT %s", resolveTableName(tableName), sampleSize);
+        return "SELECT * FROM %s ORDER BY RANDOM() LIMIT %s".formatted(resolveTableName(tableName), sampleSize);
     }
 
     private String resolveTableName(String tableName) {
-        return String.format("%s.%s.%s", this.getDatabase(), this.getSchema(), tableName);
+        return "%s.%s.%s".formatted(this.getDatabase(), this.getSchema(), tableName);
     }
 
     @Override
@@ -144,14 +144,13 @@ public enum SnowflakeHandler implements JdbcStorageHandler {
         if (System.getenv(WR_USE_SNOWFLAKE_JDBC_METADATA) != null || System.getProperty(WR_USE_SNOWFLAKE_JDBC_METADATA) != null) {
             return null;    // not providing a query forces use of JDBC metadata
         } else {
-            return String.format(
-                    "SELECT column_name, data_type FROM %s.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '%s' AND TABLE_NAME = '%s'",
-                    this.getDatabase().toUpperCase(), this.getSchema().toUpperCase(), tableName.toUpperCase());
+            return "SELECT column_name, data_type FROM %s.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '%s' AND TABLE_NAME = '%s'".formatted(
+				this.getDatabase().toUpperCase(), this.getSchema().toUpperCase(), tableName.toUpperCase());
         }
     }
 
     public String getTablesQuery(String database) {
-        return String.format("SELECT TABLE_NAME FROM %s.INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '%s'", this.getDatabase().toUpperCase(), this.getSchema().toUpperCase());
+        return "SELECT TABLE_NAME FROM %s.INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '%s'".formatted(this.getDatabase().toUpperCase(), this.getSchema().toUpperCase());
     }
 
     @Override
@@ -247,8 +246,8 @@ public enum SnowflakeHandler implements JdbcStorageHandler {
                                 ValidationFeedback feedback = new ValidationFeedback();
                                 if (StringUtils.isNotEmpty(field.getValue())) {
                                         if (!allowedValues.contains(field.getValue().toLowerCase())) {
-                                            feedback.addError(String.format("%s (%s)", ERROR_VALUE_CAN_ONLY_BE_ONE_OF,
-                                                    String.join(", ", allowedValues)), field);
+                                            feedback.addError("%s (%s)".formatted(ERROR_VALUE_CAN_ONLY_BE_ONE_OF,
+												String.join(", ", allowedValues)), field);
                                         } else {
                                             field.setValue(field.getValue().toLowerCase());
                                         }
@@ -307,7 +306,7 @@ public enum SnowflakeHandler implements JdbcStorageHandler {
     }
     private static String appendParameterIfSet(String url, String name, String value) {
         if (!StringUtils.isEmpty(value)) {
-            return String.format("%s%s%s=%s", url, (url.endsWith("?") ? "" : "&"), name, value);
+            return "%s%s%s=%s".formatted(url, (url.endsWith("?") ? "" : "&"), name, value);
         }
         else {
             throw new RuntimeException(String.format(ERROR_NO_FIELD_OF_TYPE + " %s", name));

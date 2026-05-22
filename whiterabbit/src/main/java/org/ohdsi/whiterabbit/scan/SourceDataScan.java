@@ -20,7 +20,6 @@ package org.ohdsi.whiterabbit.scan;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Supplier;
@@ -168,7 +167,7 @@ public class SourceDataScan implements ScanParameters {
 		Path myTmpDir = getDefaultPoiTmpPath(FileUtils.getTempDirectory().toPath());
 		String userConfiguredPoiTmpDir = getUserConfiguredPoiTmpDir();
 		if (!StringUtils.isEmpty(userConfiguredPoiTmpDir)) {
-			myTmpDir = setupTmpDir(Paths.get(userConfiguredPoiTmpDir));
+			myTmpDir = setupTmpDir(Path.of(userConfiguredPoiTmpDir));
 		} else {
 			if (isNotWritable(myTmpDir)) {
 				// avoid the poi files directory entirely by creating a separate directory in the standard tmp dir
@@ -189,19 +188,19 @@ public class SourceDataScan implements ScanParameters {
 
 	private static Path setupTmpDir(Path tmpDir) {
 		checkWritableTmpDir(tmpDir.toFile().getAbsolutePath());
-		Path myTmpDir = Paths.get(tmpDir.toFile().getAbsolutePath(), UUID.randomUUID().toString());
+		Path myTmpDir = Path.of(tmpDir.toFile().getAbsolutePath(), UUID.randomUUID().toString());
 		try {
 			Files.createDirectory(myTmpDir);
 			org.apache.poi.util.TempFile.setTempFileCreationStrategy(new org.apache.poi.util.DefaultTempFileCreationStrategy(myTmpDir.toFile()));
 		} catch (IOException ioException) {
-			throw new RuntimeException(String.format("Exception while creating directory %s", myTmpDir), ioException);
+			throw new RuntimeException("Exception while creating directory %s".formatted(myTmpDir), ioException);
 		}
 		return myTmpDir;
 	}
 
 	private static void checkWritableTmpDir(String dir) {
-		if (isNotWritable(Paths.get(dir))) {
-			String message = String.format("Directory %s is not writable! (used for tmp files for Apache POI)", dir);
+		if (isNotWritable(Path.of(dir))) {
+			String message = "Directory %s is not writable! (used for tmp files for Apache POI)".formatted(dir);
 			logger.warn(message);
 			throw new RuntimeException(message);
 		}
@@ -305,7 +304,7 @@ public class SourceDataScan implements ScanParameters {
 		try (FileOutputStream out = new FileOutputStream(new File(filename))) {
 			workbook.write(out);
 			out.close();
-			StringUtilities.outputWithTime("Scan report generated: " + Paths.get(filename).toAbsolutePath().toString());
+			StringUtilities.outputWithTime("Scan report generated: " + Path.of(filename).toAbsolutePath().toString());
 		} catch (IOException ex) {
 			throw new RuntimeException(ex.getMessage());
 		}
@@ -365,7 +364,7 @@ public class SourceDataScan implements ScanParameters {
 					values.addAll(Arrays.asList(
 							fieldInfo.nProcessed,
 							fieldInfo.getFractionEmpty(),
-							fieldInfo.hasValuesTrimmed() ? String.format("<= %d", uniqueCount) : uniqueCount
+							fieldInfo.hasValuesTrimmed() ? "<= %d".formatted(uniqueCount) : uniqueCount
 					));
 					if (calculateNumericStats) {
 						values.addAll(Arrays.asList(

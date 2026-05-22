@@ -33,7 +33,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
@@ -92,7 +91,7 @@ public class ScanTestUtils {
             if (scanSheets.containsKey(tabName)) {
                 List<List<String>> scanSheet = scanSheets.get(tabName);
                 List<List<String>> referenceSheet = referenceSheets.get(tabName);
-                assertEquals(scanSheet.size(), referenceSheet.size(), String.format("Number of rows in sheet %s does not match.", tabName));
+                assertEquals(scanSheet.size(), referenceSheet.size(), "Number of rows in sheet %s does not match.".formatted(tabName));
                 // in WhiteRabbit v0.10.7 and earlier, the order of tables is not defined, so this can result in differences due to the rows
                 // being in a different order. By sorting the rows in both sheets, these kind of differences should not play a role.
                 if (tabName.equalsIgnoreCase("Field Overview") || tabName.equalsIgnoreCase("Table Overview")) {
@@ -118,8 +117,8 @@ public class ScanTestUtils {
                                     if (tabName.equals("Field Overview") && j == 3 && !scanValue.equalsIgnoreCase(referenceValue)) {
                                         if (!matchTypeName(scanValue, referenceValue, dbType)) {
                                             mismatches.incrementAndGet();
-                                            logger.error(String.format("Field type '%s' cannot be matched with reference type '%s' for DbType %s",
-                                                    scanValue, referenceValue, dbType.name()));
+                                            logger.error("Field type '%s' cannot be matched with reference type '%s' for DbType %s".formatted(
+												scanValue, referenceValue, dbType.name()));
                                         }
                                     } else {
                                         if (!scanValue.equalsIgnoreCase(referenceValue) &&
@@ -205,14 +204,14 @@ public class ScanTestUtils {
                     case "FLOAT": return reference.equals("numeric");
                     // seems a mismatch in the OMOP CMD v5.2 (Oracle defaults to WITH time zone):
                     case "TIMESTAMP(6) WITH TIME ZONE": return reference.equals("timestamp without time zone");
-                    default: throw new RuntimeException(String.format("Unsupported column type '%s' for DbType %s ", type, dbType.name()));
+                    default: throw new RuntimeException("Unsupported column type '%s' for DbType %s ".formatted(type, dbType.name()));
                 }
             case SNOWFLAKE:
                 switch (type) {
                     case "NUMBER": return reference.equals("integer") || reference.equals("numeric");
                     case "VARCHAR": case "TEXT": return reference.equals("character varying");
                     case "TIMESTAMP_NTZ": case "TIMESTAMPNTZ": return reference.equals("timestamp without time zone");
-                    default: throw new RuntimeException(String.format("Unsupported column type '%s' for DbType %s ", type, dbType.name()));
+                    default: throw new RuntimeException("Unsupported column type '%s' for DbType %s ".formatted(type, dbType.name()));
                 }
             case DATABRICKS:
                 switch (type) {
@@ -223,7 +222,7 @@ public class ScanTestUtils {
                         if (type.startsWith("decimal(")) {
                             return reference.equals("numeric");
                         }
-                        throw new RuntimeException(String.format("Unsupported column type '%s' for DbType %s ", type, dbType.name()));
+                        throw new RuntimeException("Unsupported column type '%s' for DbType %s ".formatted(type, dbType.name()));
                 }
             case MYSQL:
                 switch (type) {
@@ -231,13 +230,13 @@ public class ScanTestUtils {
                     case "decimal": return reference.equals("integer") || reference.equals("numeric");
                     case "varchar": return reference.equals("character varying");
                     case "timestamp": return reference.equals("timestamp without time zone");
-                    default: throw new RuntimeException(String.format("Unsupported column type '%s' for DbType %s ", type, dbType.name()));
+                    default: throw new RuntimeException("Unsupported column type '%s' for DbType %s ".formatted(type, dbType.name()));
                 }
             case SAS7BDAT:
                 switch (type) {
                     case "VARCHAR": return reference.equals("INT");
                     default:
-                        throw new RuntimeException(String.format("Unsupported column type '%s' for DbType %s ", type, dbType.name()));
+                        throw new RuntimeException("Unsupported column type '%s' for DbType %s ".formatted(type, dbType.name()));
                 }
             case BIGQUERY:
                 // Currently the bigquery verification on data types is rather permissive; this has to do with
@@ -249,7 +248,7 @@ public class ScanTestUtils {
                     case "INT64":
                     case "INTEGER": return reference.equals("integer") || reference.equals("numeric") || reference.equals("character varying");
                     default:
-                        throw new RuntimeException(String.format("Unsupported column type '%s' for DbType %s ", type, dbType.name()));
+                        throw new RuntimeException("Unsupported column type '%s' for DbType %s ".formatted(type, dbType.name()));
                 }
             default:
                 throw new RuntimeException("Unsupported DbType: " + dbType.name());
@@ -284,7 +283,7 @@ public class ScanTestUtils {
     }
 
     private static Map<String, List<List<String>>> readXlsxAsStringValues(Path xlsx) throws IOException {
-        assertTrue(Files.exists(xlsx), String.format("File %s does not exist.", xlsx));
+        assertTrue(Files.exists(xlsx), "File %s does not exist.".formatted(xlsx));
 
         Map<String, List<List<String>>> sheets = new HashMap<>();
 
@@ -292,7 +291,7 @@ public class ScanTestUtils {
         try {
             file = new FileInputStream(new File(xlsx.toUri()));
         } catch (FileNotFoundException e) {
-            throw new RuntimeException(String.format("File %s was expected to be found, but does not exist.", xlsx), e);
+            throw new RuntimeException("File %s was expected to be found, but does not exist.".formatted(xlsx), e);
         }
 
         XSSFWorkbook xssfWorkbook = new XSSFWorkbook(file);
@@ -328,7 +327,7 @@ public class ScanTestUtils {
         @Override
         public boolean getAsBoolean() {
             String buildDirectory = System.getProperty("projectBuildDirectory");
-            Path propertiesFilePath = Paths.get(buildDirectory,"../..", propertiesFileName);
+            Path propertiesFilePath = Path.of(buildDirectory,"../..", propertiesFileName);
             if (StringUtils.isNotEmpty(buildDirectory) && Files.exists(propertiesFilePath)) {
                 try {
                     loadSystemProperties(propertiesFilePath);
@@ -368,7 +367,7 @@ public class ScanTestUtils {
     public static String getEnvOrFail(String name) {
         String value = System.getenv(name);
         if (StringUtils.isEmpty(value)) {
-            throw new RuntimeException(String.format("Environment variable '%s' is not set.", name));
+            throw new RuntimeException("Environment variable '%s' is not set.".formatted(name));
         }
 
         return value;
@@ -377,7 +376,7 @@ public class ScanTestUtils {
     public static String getPropertyOrFail(String name) {
         String value = System.getProperty(name);
         if (StringUtils.isEmpty(value)) {
-            throw new RuntimeException(String.format("System property '%s' is not set.", name));
+            throw new RuntimeException("System property '%s' is not set.".formatted(name));
         }
 
         return value;

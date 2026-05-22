@@ -28,7 +28,9 @@ import org.ohdsi.databases.configuration.DbType;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -52,8 +54,8 @@ class SourceDataScanBigQueryIT {
 
         sourceDataScan.process(dbSettings, outFile.toString());
 
-        Files.copy(outFile, Paths.get("/var/tmp/scanresults-bigquery.xlsx"), StandardCopyOption.REPLACE_EXISTING);
-        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(outFile, Paths.get(referenceScanReport.toURI()), DbType.BIGQUERY));
+        Files.copy(outFile, Path.of("/var/tmp/scanresults-bigquery.xlsx"), StandardCopyOption.REPLACE_EXISTING);
+        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(outFile, Path.of(referenceScanReport.toURI()), DbType.BIGQUERY));
     }
 
     private List<String> getTableNames(DbSettings dbSettings) {

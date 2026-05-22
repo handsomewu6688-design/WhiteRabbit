@@ -40,7 +40,6 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -58,7 +57,7 @@ class SourceDataScanMySQLGuiIT {
     private final static int HEIGHT = 1080;
     @BeforeAll
     public static void setupOnce() {
-        System.setProperty("cacio.managed.screensize", String.format("%sx%s", WIDTH, HEIGHT));
+        System.setProperty("cacio.managed.screensize", "%sx%s".formatted(WIDTH, HEIGHT));
     }
 
     @BeforeEach
@@ -82,9 +81,9 @@ class SourceDataScanMySQLGuiIT {
         window.textBox("FolderField").setText(tempDir.toAbsolutePath().toString());
         // verify one tooltip text, assume that all other tooltip texts will be fine too (fingers crossed)
         assertEquals(LocationsPanel.TOOLTIP_DATABASE_SERVER, window.textBox(LocationsPanel.LABEL_SERVER_LOCATION).target().getToolTipText());
-        window.textBox(LocationsPanel.LABEL_SERVER_LOCATION).setText(String.format("%s:%s",
-                mySQLContainer.getHost(),
-                mySQLContainer.getFirstMappedPort()));
+        window.textBox(LocationsPanel.LABEL_SERVER_LOCATION).setText("%s:%s".formatted(
+			mySQLContainer.getHost(),
+			mySQLContainer.getFirstMappedPort()));
         window.textBox(LocationsPanel.LABEL_USER_NAME).setText(mySQLContainer.getUsername());
         window.textBox(LocationsPanel.LABEL_PASSWORD).setText(mySQLContainer.getPassword());
         window.textBox(LocationsPanel.LABEL_DATABASE_NAME).setText(mySQLContainer.getDatabaseName());
@@ -108,7 +107,7 @@ class SourceDataScanMySQLGuiIT {
         assertTrue(ScanTestUtils.isScanReportGeneratedAndMatchesReference(
                 console,
                 tempDir.resolve("ScanReport.xlsx"),
-                Paths.get(referenceScanReport.toURI()),
+                Path.of(referenceScanReport.toURI()),
                 MYSQL));
 
         //window.close();

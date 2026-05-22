@@ -27,7 +27,7 @@ class DBConnectorTest {
             try {
                 testJDBCDriverAndVersion(driver);
             } catch (ClassNotFoundException e) {
-                fail(String.format("JDBC driver class could not be loaded for %s", driver));
+                fail("JDBC driver class could not be loaded for %s".formatted(driver));
             }
         });
         System.out.println("All configured JDBC drivers could be loaded.");

@@ -30,7 +30,6 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -83,7 +82,7 @@ class SourceDataScanPostgreSQLIT {
         DbSettings dbSettings = getTestDbSettings();
 
         sourceDataScan.process(dbSettings, outFile.toString());
-        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(outFile, Paths.get(referenceScanReport.toURI()), DbType.POSTGRESQL));
+        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(outFile, Path.of(referenceScanReport.toURI()), DbType.POSTGRESQL));
     }
 
     private List<String> getTableNames(DbSettings dbSettings) {

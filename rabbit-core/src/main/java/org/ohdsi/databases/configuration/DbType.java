@@ -66,12 +66,11 @@ public enum DbType {
 		this.implementingClass = implementingClass;
 		this.driverIncluded = included;
 		if (!this.name().equals(normalizedName(label))) {
-			throw new ScanConfigurationException(String.format(
-					"%s: the normalized value of label '%s' (%s) must match the name of the enum constant (%s)",
-					DbType.class.getName(),
-					label,
-					normalizedName(label),
-					this.name()
+			throw new ScanConfigurationException("%s: the normalized value of label '%s' (%s) must match the name of the enum constant (%s)".formatted(
+				DbType.class.getName(),
+				label,
+				normalizedName(label),
+				this.name()
 			));
 		}
 	}
@@ -88,9 +87,9 @@ public enum DbType {
 		if (this.supportsStorageHandler()) {
 			return this.implementingClass;
 		} else {
-			throw new ScanConfigurationException(String.format("Class %s does not implement interface %s",
-					this.implementingClass.getClass().getName(),
-					JdbcStorageHandler.class.getName()));
+			throw new ScanConfigurationException("Class %s does not implement interface %s".formatted(
+				this.implementingClass.getClass().getName(),
+				JdbcStorageHandler.class.getName()));
 		}
 	}
 

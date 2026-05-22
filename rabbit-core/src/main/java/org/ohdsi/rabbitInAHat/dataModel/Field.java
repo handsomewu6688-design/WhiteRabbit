@@ -17,10 +17,12 @@
  ******************************************************************************/
 package org.ohdsi.rabbitInAHat.dataModel;
 
+import java.io.Serial;
 import java.util.List;
 
 public class Field implements MappableItem {
 
+	@Serial
 	private static final long	serialVersionUID	= 3687778470032619497L;
 	private Table				table;
 	private String				name;

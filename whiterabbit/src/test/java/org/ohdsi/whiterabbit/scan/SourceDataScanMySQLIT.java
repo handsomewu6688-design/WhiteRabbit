@@ -31,7 +31,6 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 
@@ -88,7 +87,7 @@ class SourceDataScanMySQLIT {
         DbSettings dbSettings = getTestDbSettings();
 
         sourceDataScan.process(dbSettings, outFile.toString());
-        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(outFile, Paths.get(referenceScanReport.toURI()), DbType.MYSQL));
+        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(outFile, Path.of(referenceScanReport.toURI()), DbType.MYSQL));
     }
 
     private List<String> getTableNames(DbSettings dbSettings) {

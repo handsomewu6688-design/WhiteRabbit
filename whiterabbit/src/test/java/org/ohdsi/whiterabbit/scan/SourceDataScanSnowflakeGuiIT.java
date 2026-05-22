@@ -42,7 +42,6 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -60,7 +59,7 @@ class SourceDataScanSnowflakeGuiIT {
     private final static int HEIGHT = 1080;
     @BeforeAll
     public static void setupOnce() {
-        System.setProperty("cacio.managed.screensize", String.format("%sx%s", WIDTH, HEIGHT));
+        System.setProperty("cacio.managed.screensize", "%sx%s".formatted(WIDTH, HEIGHT));
     }
 
     @Container
@@ -87,8 +86,8 @@ class SourceDataScanSnowflakeGuiIT {
     void testConnectionAndSourceDataScan(@TempDir Path tempDir) throws IOException, URISyntaxException {
         Assumptions.assumeTrue(new ScanTestUtils.PropertiesFileChecker("snowflake.env"), "Snowflake system properties file not available");
         URL referenceScanReport = TestSourceDataScanCsvGui.class.getClassLoader().getResource("scan_data/ScanReport-reference-v0.10.7-sql.xlsx");
-        Path personCsv = Paths.get(TestSourceDataScanCsvGui.class.getClassLoader().getResource("scan_data/person-no-header.csv").toURI());
-        Path costCsv = Paths.get(TestSourceDataScanCsvGui.class.getClassLoader().getResource("scan_data/cost-no-header.csv").toURI());
+        Path personCsv = Path.of(TestSourceDataScanCsvGui.class.getClassLoader().getResource("scan_data/person-no-header.csv").toURI());
+        Path costCsv = Path.of(TestSourceDataScanCsvGui.class.getClassLoader().getResource("scan_data/cost-no-header.csv").toURI());
         Files.copy(personCsv, tempDir.resolve("person.csv"));
         Files.copy(costCsv, tempDir.resolve("cost.csv"));
         window.tabbedPane(WhiteRabbitMain.NAME_TABBED_PANE).selectTab(WhiteRabbitMain.LABEL_LOCATIONS);
@@ -134,7 +133,7 @@ class SourceDataScanSnowflakeGuiIT {
         assertTrue(ScanTestUtils.isScanReportGeneratedAndMatchesReference(
                 console,
                 tempDir.resolve("ScanReport.xlsx"),
-                Paths.get(referenceScanReport.toURI()),
+                Path.of(referenceScanReport.toURI()),
                 SNOWFLAKE));
     }
 }

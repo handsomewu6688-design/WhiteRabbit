@@ -160,7 +160,7 @@ public class SQLGenerator {
         if (input.trim().equals(""))
             return "";
 
-        return String.format(" -- %s %s %s", prefix, input.replaceAll("\\s"," "), postfix);
+        return " -- %s %s %s".formatted(prefix, input.replaceAll("\\s", " "), postfix);
     }
 
     private static String createBlockComment(String input) {
@@ -170,6 +170,6 @@ public class SQLGenerator {
         // Let new sentences span multiple lines
         input = input.replaceAll("\\.\\s","\n");
 
-        return String.format("/*%n%s%n*/", input.trim());
+        return "/*%n%s%n*/".formatted(input.trim());
     }
 }

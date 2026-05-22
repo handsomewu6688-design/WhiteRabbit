@@ -19,13 +19,7 @@
  */
 package org.ohdsi.rabbitInAHat.dataModel;
 
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.OutputStream;
-import java.io.Serializable;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -46,6 +40,7 @@ public class ETL implements Serializable {
 	private List<ItemToItemMap>						tableToTableMaps			= new ArrayList<>();
 	private final Map<ItemToItemMap, List<ItemToItemMap>>	tableMapToFieldToFieldMaps	= new HashMap<>();
 	private transient String						filename					= null;
+	@Serial
 	private static final long						serialVersionUID			= 8987388381751618498L;
 
 	public ETL() {
@@ -227,7 +222,7 @@ public class ETL implements Serializable {
 			for (ItemToItemMap fieldToField : tableMapToFieldToField.getValue()) {
 				if (fieldToField.getSourceItem() == sourceField) {
 					String targetFieldName = fieldToField.getTargetItem().getName();
-					result.add(String.format("%s.%s", targetTableName, targetFieldName));
+					result.add("%s.%s".formatted(targetTableName, targetFieldName));
 				}
 			}
 		}
@@ -241,7 +236,7 @@ public class ETL implements Serializable {
 			for (ItemToItemMap fieldToField : tableMapToFieldToField.getValue()) {
 				if (fieldToField.getTargetItem() == targetField) {
 					String sourceFieldName = fieldToField.getSourceItem().getName();
-					result.add(String.format("%s.%s", sourceTableName, sourceFieldName));
+					result.add("%s.%s".formatted(sourceTableName, sourceFieldName));
 				}
 			}
 		}
