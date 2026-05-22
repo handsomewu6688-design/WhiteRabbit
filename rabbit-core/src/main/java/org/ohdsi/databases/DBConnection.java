@@ -327,7 +327,7 @@ public class DBConnection {
                     "(SELECT schema_id, name FROM %1$s.sys.tables UNION ALL SELECT schema_id, name FROM %1$s.sys.views) tables_views " +
                     "INNER JOIN %1$s.sys.schemas ON tables_views.schema_id = schemas.schema_id " +
                     "ORDER BY schemas.name, tables_views.name";
-            query = String.format(query, database);
+            query = query.formatted(database);
             logger.info(query);
         } else if (dbType == DbType.ORACLE) {
             query = "SELECT table_name FROM " +

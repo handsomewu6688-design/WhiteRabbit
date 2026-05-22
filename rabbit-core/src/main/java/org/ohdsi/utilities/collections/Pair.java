@@ -17,12 +17,14 @@
  ******************************************************************************/
 package org.ohdsi.utilities.collections;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 public class Pair<A, B> implements Serializable {
 	
 	private A					object1;
 	private B					object2;
+	@Serial
 	private static final long	serialVersionUID	= 1784282381416947673L;
 	
 	public Pair(A item1, B item2) {
@@ -56,9 +58,9 @@ public class Pair<A, B> implements Serializable {
 	
 	@SuppressWarnings("rawtypes")
 	public boolean equals(Object other) {
-		if (other instanceof Pair)
-			if (((Pair) other).object1.equals(object1))
-				if (((Pair) other).object2.equals(object2))
+		if (other instanceof Pair pair)
+			if (pair.object1.equals(object1))
+				if (pair.object2.equals(object2))
 					return true;
 		return false;
 	}

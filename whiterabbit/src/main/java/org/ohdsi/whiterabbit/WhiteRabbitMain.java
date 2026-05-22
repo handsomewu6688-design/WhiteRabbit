@@ -885,7 +885,7 @@ public class WhiteRabbitMain implements ActionListener, PanelsManager {
 	private static String createMessage(Set<String> messages) {
 		StringBuilder messageBuilder = new StringBuilder();
 		for (String message : messages) {
-			messageBuilder.append(String.format("%s%n", message));
+			messageBuilder.append("%s%n".formatted(message));
 		}
 		return messageBuilder.toString();
 	}

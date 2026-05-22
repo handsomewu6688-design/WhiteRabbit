@@ -24,6 +24,7 @@ import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
@@ -37,7 +38,8 @@ import javax.swing.event.TableModelListener;
 import javax.swing.table.TableModel;
 
 public class FlexTable extends JTable implements ActionListener {
-	
+
+	@Serial
 	private static final long	serialVersionUID	= 3017125804758269739L;
 	
 	private String				rowstring, value;

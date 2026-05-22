@@ -26,6 +26,7 @@ import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -40,7 +41,8 @@ import java.util.regex.Pattern;
 
 public class MaskListDialog extends JDialog implements ActionListener, ResizeListener  {
 
-    private static final long serialVersionUID = 7009265246652874341L;
+	@Serial
+	private static final long serialVersionUID = 7009265246652874341L;
     private static MaskListDialog instance;
     private MappingPanel mappingPanel;
 

@@ -27,6 +27,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.Serial;
 
 import org.ohdsi.rabbitInAHat.ResizeListener;
 
@@ -38,11 +39,12 @@ import javax.swing.SpringLayout;
 import javax.swing.WindowConstants;
 
 public class FilterDialog extends JDialog implements ActionListener, ResizeListener {
-	
-	
+
+
 	/**
 	 * 
 	 */
+	@Serial
 	private static final long serialVersionUID = 7009265246652874341L;
 	private static FilterDialog instance;
 	

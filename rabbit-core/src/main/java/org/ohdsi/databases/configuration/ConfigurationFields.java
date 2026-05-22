@@ -44,7 +44,7 @@ public class ConfigurationFields {
             return field.get();
         }
 
-        throw new ScanConfigurationException(String.format("No ConfigurationField object found for field name '%s'", fieldName));
+        throw new ScanConfigurationException("No ConfigurationField object found for field name '%s'".formatted(fieldName));
     }
 
     public String getValue(String fieldName) {

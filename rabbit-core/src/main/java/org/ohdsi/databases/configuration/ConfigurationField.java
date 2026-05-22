@@ -101,7 +101,7 @@ public class ConfigurationField {
         public ValidationFeedback validate(ConfigurationField field) {
             ValidationFeedback feedback = new ValidationFeedback();
             if (StringUtils.isEmpty(field.getValue())) {
-                feedback.addError(String.format(VALUE_REQUIRED_FORMAT_STRING, field.label, field.name), field);
+                feedback.addError(VALUE_REQUIRED_FORMAT_STRING.formatted(field.label, field.name), field);
             }
 
             return feedback;
@@ -113,7 +113,7 @@ public class ConfigurationField {
         public ValidationFeedback validate(ConfigurationField field) {
             ValidationFeedback feedback = new ValidationFeedback();
             if (StringUtils.isNotEmpty(field.getValue()) && (!integerPattern.matcher(field.getValue()).matches())) {
-                    feedback.addError(String.format(INTEGER_VALUE_REQUIRED_FORMAT_STRING, field.label, field.name), field);
+                    feedback.addError(INTEGER_VALUE_REQUIRED_FORMAT_STRING.formatted(field.label, field.name), field);
             }
 
             return feedback;
@@ -125,7 +125,7 @@ public class ConfigurationField {
             ValidationFeedback feedback = new ValidationFeedback();
             if (StringUtils.isNotEmpty(field.getValue())) {
                 if (!yesNoPattern.matcher(field.getValue()).matches()) {
-                    feedback.addError(String.format(ONLY_YESNO_ALLOWED_FORMAT_STRING, field.label, field.name), field);
+                    feedback.addError(ONLY_YESNO_ALLOWED_FORMAT_STRING.formatted(field.label, field.name), field);
                 } else {
                     field.setValue(field.getValue().toLowerCase());
                 }

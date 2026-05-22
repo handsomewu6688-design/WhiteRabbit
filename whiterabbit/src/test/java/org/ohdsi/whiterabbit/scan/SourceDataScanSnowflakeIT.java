@@ -38,7 +38,6 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -81,7 +80,7 @@ public class SourceDataScanSnowflakeIT {
         URL iniTemplate = SourceDataScanSnowflakeIT.class.getClassLoader().getResource("scan_data/snowflake.ini.template");
         URL referenceScanReport = SourceDataScanSnowflakeIT.class.getClassLoader().getResource("scan_data/ScanReport-reference-v0.10.7-sql.xlsx");
         assert iniTemplate != null;
-        String content = new String(Files.readAllBytes(Paths.get(iniTemplate.toURI())), charset);
+        String content = new String(Files.readAllBytes(Path.of(iniTemplate.toURI())), charset);
         content = content.replace("%WORKING_FOLDER%", tempDir.toString())
                 .replace("%SNOWFLAKE_ACCOUNT%", ScanTestUtils.getPropertyOrFail("SNOWFLAKE_WR_TEST_ACCOUNT"))
                 .replace("%SNOWFLAKE_USER%", ScanTestUtils.getPropertyOrFail("SNOWFLAKE_WR_TEST_USER"))
@@ -92,7 +91,7 @@ public class SourceDataScanSnowflakeIT {
         Files.write(iniFile, content.getBytes(charset));
         WhiteRabbitMain wrMain = new WhiteRabbitMain(true, new String[]{"-ini", iniFile.toAbsolutePath().toString()});
         assert referenceScanReport != null;
-        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Paths.get(referenceScanReport.toURI()), DbType.SNOWFLAKE));
+        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Path.of(referenceScanReport.toURI()), DbType.SNOWFLAKE));
     }
 
     static void prepareSnowflakeTestData(GenericContainer<?> container) throws IOException, InterruptedException {
@@ -116,15 +115,15 @@ public class SourceDataScanSnowflakeIT {
 
         // run the sql script needed to initialize the test data
         execAndVerifyCommand(container, "/bin/bash", "-c",
-                String.format("(cd %s; SNOWSQL_PWD='%s' /tmp/snowsql -a %s -u %s -d %s -s %s -f %s/create_data_snowflake.sql)",
-                        CONTAINER_DATA_PATH,
-                        reader.getOrFail("SNOWFLAKE_WR_TEST_PASSWORD"),
-                        reader.getOrFail(SNOWFLAKE_ACCOUNT_ENVIRONMENT_VARIABLE),
-                        reader.getOrFail("SNOWFLAKE_WR_TEST_USER"),
-                        reader.getOrFail("SNOWFLAKE_WR_TEST_DATABASE"),
-                        reader.getOrFail("SNOWFLAKE_WR_TEST_SCHEMA"),
-                        CONTAINER_DATA_PATH
-                        ));
+			"(cd %s; SNOWSQL_PWD='%s' /tmp/snowsql -a %s -u %s -d %s -s %s -f %s/create_data_snowflake.sql)".formatted(
+				CONTAINER_DATA_PATH,
+				reader.getOrFail("SNOWFLAKE_WR_TEST_PASSWORD"),
+				reader.getOrFail(SNOWFLAKE_ACCOUNT_ENVIRONMENT_VARIABLE),
+				reader.getOrFail("SNOWFLAKE_WR_TEST_USER"),
+				reader.getOrFail("SNOWFLAKE_WR_TEST_DATABASE"),
+				reader.getOrFail("SNOWFLAKE_WR_TEST_SCHEMA"),
+				CONTAINER_DATA_PATH
+			));
     }
 
     public static GenericContainer<?> createPythonContainer() throws IOException, InterruptedException {

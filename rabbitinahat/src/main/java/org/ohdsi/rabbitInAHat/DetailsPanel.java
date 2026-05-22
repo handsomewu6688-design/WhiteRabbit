@@ -27,6 +27,7 @@ import java.awt.GridLayout;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.io.Serial;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,6 +55,7 @@ public class DetailsPanel extends JPanel implements DetailsListener {
 
 	public static Font font = new Font("default", Font.PLAIN, 18);
 
+	@Serial
 	private static final long serialVersionUID = 4477553676983048468L;
 	private Object object;
 	private final TablePanel tablePanel;
@@ -97,20 +99,20 @@ public class DetailsPanel extends JPanel implements DetailsListener {
 	@Override
 	public void showDetails(Object object, boolean isSource) {
 		this.object = object;
-		if (object instanceof Table) {
-			tablePanel.showTable((Table) object);
+		if (object instanceof Table table) {
+			tablePanel.showTable(table);
 			tablePanel.updateRowHeights();
 			cardLayout.show(this, Table.class.getName());
-		} else if (object instanceof Field) {
+		} else if (object instanceof Field field) {
 			if (isSource) {
-				fieldPanel.showField((Field) object);
+				fieldPanel.showField(field);
 				cardLayout.show(this, Field.class.getName());
 			} else {
-				targetFieldPanel.showField((Field) object);
+				targetFieldPanel.showField(field);
 				cardLayout.show(this, "target" + Field.class.getName());
 			}
-		} else if (object instanceof ItemToItemMap) {
-			itemToItemMapPanel.showItemToItemMap((ItemToItemMap) object);
+		} else if (object instanceof ItemToItemMap map) {
+			itemToItemMapPanel.showItemToItemMap(map);
 			cardLayout.show(this, ItemToItemMap.class.getName());
 		} else
 			cardLayout.show(this, "");
@@ -139,7 +141,7 @@ public class DetailsPanel extends JPanel implements DetailsListener {
 		im.put(KeyStroke.getKeyStroke(KeyEvent.VK_Y, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()), "Redo");
 
 		am.put("Undo", new AbstractAction() {
-			private static final long serialVersionUID = -3363877112423623107L;
+			@Serial private static final long serialVersionUID = -3363877112423623107L;
 
 			@Override
 		    public void actionPerformed(ActionEvent e) {
@@ -154,7 +156,7 @@ public class DetailsPanel extends JPanel implements DetailsListener {
 		});
 		
 		am.put("Redo", new AbstractAction() {
-			private static final long serialVersionUID = -5581878642285644039L;
+			@Serial private static final long serialVersionUID = -5581878642285644039L;
 
 			@Override
 		    public void actionPerformed(ActionEvent e) {
@@ -170,6 +172,7 @@ public class DetailsPanel extends JPanel implements DetailsListener {
 	}
 	private class TablePanel extends JPanel implements DocumentListener {
 
+		@Serial
 		private static final long	serialVersionUID	= -4393026616049677944L;
 		private Table				table;
 		private final JLabel				nameLabel			= new JLabel("");
@@ -325,6 +328,7 @@ public class DetailsPanel extends JPanel implements DetailsListener {
 	}
 
 	private class FieldPanel extends JPanel implements DocumentListener {
+		@Serial
 		private static final long serialVersionUID = -4393026616049677944L;
 		JLabel nameLabel;
 		JLabel typeLabel;
@@ -440,7 +444,7 @@ public class DetailsPanel extends JPanel implements DetailsListener {
 				} else {
 					fractionEmptyFormatted = percentageFormat.format(field.getFractionEmpty());
 				}
-				valueDetailText.append(String.format(" (%s empty)", fractionEmptyFormatted));
+				valueDetailText.append(" (%s empty)".formatted(fractionEmptyFormatted));
 			}
 			valueDetailLabel.setText(valueDetailText.toString());
 			valueDetailLabel.getParent().setVisible(!valueDetailLabel.getText().isEmpty());
@@ -522,6 +526,7 @@ public class DetailsPanel extends JPanel implements DetailsListener {
 
 	private class ItemToItemMapPanel extends JPanel implements DocumentListener {
 
+		@Serial
 		private static final long serialVersionUID = -4393026616049677944L;
 		private final JLabel sourceLabel = new JLabel("");
 		private final JLabel targetLabel = new JLabel("");

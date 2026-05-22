@@ -66,10 +66,11 @@ public class DBConnector {
 		try {
 			Class.forName("com.teradata.jdbc.TeraDriver");
 		} catch(ClassNotFoundException e) {
-			throw new RuntimeException("Cannot find JDBC driver. Make sure the terajdbc.jar is in the path.\n" +
-					"It is not part of WhiteRabbit due to licensing restrictions. You need to install this yourself.\n" +
-					"Please see the information at \n" +
-					"<a href='https://ohdsi.github.io/WhiteRabbit/WhiteRabbit.html#teradata'>https://ohdsi.github.io/WhiteRabbit/WhiteRabbit.html#teradata</a>");
+			throw new RuntimeException("""
+					Cannot find JDBC driver. Make sure the terajdbc.jar is in the path.
+					It is not part of WhiteRabbit due to licensing restrictions. You need to install this yourself.
+					Please see the information at\s
+					<a href='https://ohdsi.github.io/WhiteRabbit/WhiteRabbit.html#teradata'>https://ohdsi.github.io/WhiteRabbit/WhiteRabbit.html#teradata</a>""");
 		}
 		String url = "jdbc:teradata://" + server;
 		try {
@@ -257,10 +258,11 @@ public class DBConnector {
 		try {
 			Class.forName("com.simba.googlebigquery.jdbc42.Driver");
 		} catch (ClassNotFoundException e1) {
-			throw new RuntimeException("Cannot find Simba GoogleBigQuery JDBC Driver class.\n" +
-					"It is not part of WhiteRabbit due to licensing restrictions. You need to install this yourself.\n" +
-					"Please find additional information at \n" +
-					"<a href='https://ohdsi.github.io/WhiteRabbit/WhiteRabbit.html#google%2Dbigquery'>https://ohdsi.github.io/WhiteRabbit/WhiteRabbit.html#google-bigquery</a>");
+			throw new RuntimeException("""
+					Cannot find Simba GoogleBigQuery JDBC Driver class.
+					It is not part of WhiteRabbit due to licensing restrictions. You need to install this yourself.
+					Please find additional information at\s
+					<a href='https://ohdsi.github.io/WhiteRabbit/WhiteRabbit.html#google%2Dbigquery'>https://ohdsi.github.io/WhiteRabbit/WhiteRabbit.html#google-bigquery</a>""");
 		}
 		/* See http://howtodojava.com/regex/java-regex-validate-email.address/ */
 		String email_regex = "^[\\w!#$%&'*+/=?`{|}~^-]+(?:\\.[\\w!#$%&'*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,6}$";
@@ -301,14 +303,14 @@ public class DBConnector {
 		}
 		try {
 			testJDBCDriverAndVersion(notSupportedDriver);
-			throw new RuntimeException(String.format("JDBC driver was not expected to be loaded: %s", notSupportedDriver));
+			throw new RuntimeException("JDBC driver was not expected to be loaded: %s".formatted(notSupportedDriver));
 		} catch (ClassNotFoundException ignored) {}
 
 		DbType.includedDriverNames().forEach(driver -> {
 			try {
 				testJDBCDriverAndVersion(driver);
 			} catch (ClassNotFoundException e) {
-				throw new RuntimeException(String.format("JDBC driver class could not be loaded: %s", driver));
+				throw new RuntimeException("JDBC driver class could not be loaded: %s".formatted(driver));
 			}
 		});
 		System.out.println(ALL_JDBC_DRIVERS_LOADABLE);

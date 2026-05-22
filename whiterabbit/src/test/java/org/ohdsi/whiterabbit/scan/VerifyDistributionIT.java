@@ -35,7 +35,9 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.ohdsi.whiterabbit.scan.SourceDataScanSnowflakeIT.*;
@@ -77,7 +79,7 @@ public class VerifyDistributionIT {
         try (GenericContainer<?> javaContainer = createJavaContainer("eclipse-temurin:17", tempDir)) {
             javaContainer.start();
             ExecResult execResult = javaContainer.execInContainer("sh", "-c",
-                    String.format("cd %s/repo; java -classpath '*' org.ohdsi.databases.DBConnector", APPDIR_IN_CONTAINER));
+				"cd %s/repo; java -classpath '*' org.ohdsi.databases.DBConnector".formatted(APPDIR_IN_CONTAINER));
             if (execResult.getExitCode() != 0) {
                 System.out.println("stdout:" + execResult.getStdout());
                 System.out.println("stderr:" + execResult.getStderr());
@@ -85,7 +87,7 @@ public class VerifyDistributionIT {
             assertTrue(execResult.getStdout().contains(DBConnector.ALL_JDBC_DRIVERS_LOADABLE), "Not all supported JDBC drivers could be loaded");
             javaContainer.execInContainer("sh", "-c", "rm /app/repo/snowflake*"); // sabotage, confirms that test breaks if driver missing
             execResult = javaContainer.execInContainer("sh", "-c",
-                    String.format("cd %s/repo; java -classpath '*' org.ohdsi.databases.DBConnector", APPDIR_IN_CONTAINER));
+				"cd %s/repo; java -classpath '*' org.ohdsi.databases.DBConnector".formatted(APPDIR_IN_CONTAINER));
             assertFalse(execResult.getStdout().contains(DBConnector.ALL_JDBC_DRIVERS_LOADABLE), "Not all supported JDBC drivers could be loaded");
         }
     }
@@ -116,7 +118,7 @@ public class VerifyDistributionIT {
          * or normalize them to simply verify that all works well.
          */
         String patchingFlag = "--add-opens=java.base/java.nio=ALL-UNNAMED";
-        String javaOpts = String.format("JAVA_OPTS='%s'", patchingFlag);
+        String javaOpts = "JAVA_OPTS='%s'".formatted(patchingFlag);
 
         runDistributionWithSnowflake("eclipse-temurin:8", "");
 
@@ -152,7 +154,7 @@ public class VerifyDistributionIT {
                 URL iniTemplate = VerifyDistributionIT.class.getClassLoader().getResource("scan_data/snowflake.ini.template");
                 URL referenceScanReport = SourceDataScanSnowflakeIT.class.getClassLoader().getResource("scan_data/ScanReport-reference-v0.10.7-sql.xlsx");
                 assert iniTemplate != null;
-                String content = new String(Files.readAllBytes(Paths.get(iniTemplate.toURI())), charset);
+                String content = new String(Files.readAllBytes(Path.of(iniTemplate.toURI())), charset);
                 content = content.replace("%WORKING_FOLDER%", WORKDIR_IN_CONTAINER)
                         .replace("%SNOWFLAKE_ACCOUNT%", reader.getOrFail("SNOWFLAKE_WR_TEST_ACCOUNT"))
                         .replace("%SNOWFLAKE_USER%", reader.getOrFail("SNOWFLAKE_WR_TEST_USER"))
@@ -162,14 +164,14 @@ public class VerifyDistributionIT {
                         .replace("%SNOWFLAKE_SCHEMA%", reader.getOrFail("SNOWFLAKE_WR_TEST_SCHEMA"));
                 Files.write(iniFile, content.getBytes(charset));
                 // verify that the distribution of whiterabbit has been generated and is available inside the container
-                ExecResult execResult = javaContainer.execInContainer("sh", "-c", String.format("ls %s", APPDIR_IN_CONTAINER));
+                ExecResult execResult = javaContainer.execInContainer("sh", "-c", "ls %s".formatted(APPDIR_IN_CONTAINER));
                 assertTrue(execResult.getStdout().contains("repo"), "WhiteRabbit distribution is not accessible inside container");
 
                 javaContainer.copyFileToContainer(MountableFile.forHostPath(tempDir), WORKDIR_IN_CONTAINER);
 
                 // run whiterabbit and verify the result
                 execResult = javaContainer.execInContainer("sh", "-c",
-                        String.format("%s /app/bin/whiteRabbit -ini %s/snowflake.ini", javaOpts, WORKDIR_IN_CONTAINER));
+					"%s /app/bin/whiteRabbit -ini %s/snowflake.ini".formatted(javaOpts, WORKDIR_IN_CONTAINER));
                 verifyResultOrLog(execResult, "Started new scan of 2 tables...");
                 verifyResultOrLog(execResult, "Scanning table PERSON");
                 verifyResultOrLog(execResult, "Scanning table COST");
@@ -177,7 +179,7 @@ public class VerifyDistributionIT {
 
                 javaContainer.copyFileFromContainer("/whiterabbit/ScanReport.xlsx", tempDir.resolve("ScanReport.xlsx").toString());
 
-                assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Paths.get(referenceScanReport.toURI()), DbType.SNOWFLAKE));
+                assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Path.of(referenceScanReport.toURI()), DbType.SNOWFLAKE));
             }
         }
     }
@@ -216,18 +218,18 @@ public class VerifyDistributionIT {
                 URL iniTemplate = VerifyDistributionIT.class.getClassLoader().getResource("scan_data/bigquery.ini.template");
                 URL referenceScanReport = SourceDataScanSnowflakeIT.class.getClassLoader().getResource("scan_data/ScanReport-reference-v0.10.7-sql.xlsx");
                 assert iniTemplate != null;
-                String content = new String(Files.readAllBytes(Paths.get(iniTemplate.toURI())), charset);
+                String content = new String(Files.readAllBytes(Path.of(iniTemplate.toURI())), charset);
                 content = content.replace("%WORKING_FOLDER%", WORKDIR_IN_CONTAINER)
                         .replace("%SERVER_LOCATION%", reader.getOrFail("BIGQUERY_PROJECT_ID"))
                         .replace("%USER_NAME%", "")
                         .replace("%PASSWORD%", "/whiterabbit/application_default_credentials.json")
                         .replace("%DATABASE_NAME%", reader.getOrFail("BIGQUERY_DATASET"));
                 Files.write(iniFile, content.getBytes(charset));
-                Files.copy(Paths.get(reader.getOrFail("BIGQUERY_KEY_FILE")), Paths.get(tempDir.toString(), "application_default_credentials.json"));
+                Files.copy(Path.of(reader.getOrFail("BIGQUERY_KEY_FILE")), Path.of(tempDir.toString(), "application_default_credentials.json"));
                 javaContainer.copyFileToContainer(MountableFile.forHostPath(tempDir), WORKDIR_IN_CONTAINER);
 
                 // verify that the distribution of whiterabbit has been generated and is available inside the container
-                ExecResult execResult = javaContainer.execInContainer("sh", "-c", String.format("ls %s", APPDIR_IN_CONTAINER));
+                ExecResult execResult = javaContainer.execInContainer("sh", "-c", "ls %s".formatted(APPDIR_IN_CONTAINER));
                 assertTrue(execResult.getStdout().contains("repo"), "WhiteRabbit distribution is not accessible inside container");
 
                 // make the gcloud credentials available in the right location
@@ -236,14 +238,14 @@ public class VerifyDistributionIT {
 
                 // run whiteRabbit and verify failure because the BigQuery JDBC jar is not present
                 execResult = javaContainer.execInContainer("sh", "-c",
-                        String.format("/app/bin/whiteRabbit -ini %s/bigquery.ini", WORKDIR_IN_CONTAINER));
+					"/app/bin/whiteRabbit -ini %s/bigquery.ini".formatted(WORKDIR_IN_CONTAINER));
                 assertNotEquals(0, execResult.getExitCode());
                 assertTrue(execResult.getStderr().contains("java.lang.RuntimeException: Cannot find Simba GoogleBigQuery JDBC Driver class"));
 
                 // install the BigQuery JDBC jar, run whiteRabbit and verify success
                 installBigQueryJDBCJar(bigQueryDriverUrl, javaContainer);
                 execResult = javaContainer.execInContainer("sh", "-c",
-                        String.format("/app/bin/whiteRabbit -ini %s/bigquery.ini", WORKDIR_IN_CONTAINER));
+					"/app/bin/whiteRabbit -ini %s/bigquery.ini".formatted(WORKDIR_IN_CONTAINER));
                 assertEquals(0, execResult.getExitCode());
 
                 // For easier setup, do not verify results, not having a failure for the missing BigQuery JDBC jar is sufficient.
@@ -277,10 +279,10 @@ public class VerifyDistributionIT {
             Path iniFile = tempDir.resolve("tsv.ini");
             URL iniTemplate = VerifyDistributionIT.class.getClassLoader().getResource("scan_data/tsv.ini.template");
             URL referenceScanReport = VerifyDistributionIT.class.getClassLoader().getResource("scan_data/ScanReport-reference-v0.10.7-csv.xlsx");
-            Path personCsv = Paths.get(VerifyDistributionIT.class.getClassLoader().getResource("scan_data/person-header.csv").toURI());
-            Path costCsv = Paths.get(VerifyDistributionIT.class.getClassLoader().getResource("scan_data/cost-header.csv").toURI());
+            Path personCsv = Path.of(VerifyDistributionIT.class.getClassLoader().getResource("scan_data/person-header.csv").toURI());
+            Path costCsv = Path.of(VerifyDistributionIT.class.getClassLoader().getResource("scan_data/cost-header.csv").toURI());
             assertNotNull(iniTemplate);
-            String content = new String(Files.readAllBytes(Paths.get(iniTemplate.toURI())), charset);
+            String content = new String(Files.readAllBytes(Path.of(iniTemplate.toURI())), charset);
             content = content.replaceAll("%WORKING_FOLDER%", WORKDIR_IN_CONTAINER);
             Files.write(iniFile, content.getBytes(charset));
             Files.copy(personCsv, tempDir.resolve("person.csv"), StandardCopyOption.REPLACE_EXISTING);
@@ -292,11 +294,11 @@ public class VerifyDistributionIT {
 
             javaContainer.copyFileToContainer(MountableFile.forHostPath(tempDir), WORKDIR_IN_CONTAINER);
             // verify that the distribution of whiterabbit has been generated and is available inside the container
-            execResult = javaContainer.execInContainer("sh", "-c", String.format("ls %s", APPDIR_IN_CONTAINER));
+            execResult = javaContainer.execInContainer("sh", "-c", "ls %s".formatted(APPDIR_IN_CONTAINER));
             assertTrue(execResult.getStdout().contains("repo"), "WhiteRabbit distribution is not accessible inside container");
 
             // run whiterabbit and verify the result
-            execResult = javaContainer.execInContainer("sh", "-c", String.format("/app/bin/whiteRabbit -ini %s/tsv.ini", WORKDIR_IN_CONTAINER));
+            execResult = javaContainer.execInContainer("sh", "-c", "/app/bin/whiteRabbit -ini %s/tsv.ini".formatted(WORKDIR_IN_CONTAINER));
             if (execResult.getExitCode() != 0) {
                 logger.error("stdout:" + execResult.getStdout());
                 logger.error("stderr:" + execResult.getStderr());
@@ -308,7 +310,7 @@ public class VerifyDistributionIT {
 
             javaContainer.copyFileFromContainer("/whiterabbit/ScanReport.xlsx", tempDir.resolve("ScanReport.xlsx").toString());
 
-            assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Paths.get(referenceScanReport.toURI()), DbType.DELIMITED_TEXT_FILES));
+            assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Path.of(referenceScanReport.toURI()), DbType.DELIMITED_TEXT_FILES));
 
             javaContainer.stop();
         }

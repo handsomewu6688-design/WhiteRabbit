@@ -38,7 +38,6 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -53,7 +52,7 @@ public class TestSourceDataScanSasGui {
     private final static int HEIGHT = 1080;
     @BeforeAll
     public static void setupOnce() {
-        System.setProperty("cacio.managed.screensize", String.format("%sx%s", WIDTH, HEIGHT));
+        System.setProperty("cacio.managed.screensize", "%sx%s".formatted(WIDTH, HEIGHT));
     }
 
     @BeforeEach
@@ -89,7 +88,7 @@ public class TestSourceDataScanSasGui {
         assertTrue(ScanTestUtils.isScanReportGeneratedAndMatchesReference(
                 console,
                 tempDir.resolve("ScanReport.xlsx"),
-                Paths.get(referenceScanReport.toURI()),
+                Path.of(referenceScanReport.toURI()),
                 DbType.SAS7BDAT));
     }
 }

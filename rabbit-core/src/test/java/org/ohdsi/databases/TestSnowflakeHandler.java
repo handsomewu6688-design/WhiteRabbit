@@ -44,10 +44,10 @@ class TestSnowflakeHandler {
             configuration.printIniFileTemplate(printStream);
             output = outputStream.toString();
             for (ConfigurationField field: configuration.getFields()) {
-                assertTrue(output.contains(field.name), String.format("ini file template should contain field name (%s)", field.name));
-                assertTrue(output.contains(field.toolTip), String.format("ini file template should contain tool tip (%s)", field.toolTip));
+                assertTrue(output.contains(field.name), "ini file template should contain field name (%s)".formatted(field.name));
+                assertTrue(output.contains(field.toolTip), "ini file template should contain tool tip (%s)".formatted(field.toolTip));
                 if (!StringUtils.isEmpty(field.getDefaultValue())) {
-                    assertTrue(output.contains(field.getDefaultValue()), String.format("ini file template should contain default value (%s)", field.getDefaultValue()));
+                    assertTrue(output.contains(field.getDefaultValue()), "ini file template should contain default value (%s)".formatted(field.getDefaultValue()));
                 }
             }
         }

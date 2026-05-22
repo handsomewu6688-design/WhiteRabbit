@@ -33,7 +33,6 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -55,7 +54,7 @@ public class SourceDataScanDatabricksIT {
         URL iniTemplate = SourceDataScanDatabricksIT.class.getClassLoader().getResource("scan_data/databricks.ini.template");
         URL referenceScanReport = SourceDataScanDatabricksIT.class.getClassLoader().getResource("scan_data/ScanReport-reference-v0.10.7-sql.xlsx");
         assert iniTemplate != null;
-        String content = new String(Files.readAllBytes(Paths.get(iniTemplate.toURI())), charset);
+        String content = new String(Files.readAllBytes(Path.of(iniTemplate.toURI())), charset);
         content = content.replace("%WORKING_FOLDER%", tempDir.toString())
                 .replace("%DATABRICKS_SERVER%", ScanTestUtils.getPropertyOrFail(ENV_SERVER_LABEL))
                 .replace("%DATABRICKS_HTTP_PATH%", ScanTestUtils.getPropertyOrFail(ENV_HTTP_PATH_LABEL))
@@ -65,7 +64,7 @@ public class SourceDataScanDatabricksIT {
         Files.write(iniFile, content.getBytes(charset));
         WhiteRabbitMain wrMain = new WhiteRabbitMain(true, new String[]{"-ini", iniFile.toAbsolutePath().toString()});
         assert referenceScanReport != null;
-        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Paths.get(referenceScanReport.toURI()), DbType.DATABRICKS));
+        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Path.of(referenceScanReport.toURI()), DbType.DATABRICKS));
     }
 
     private static void execAndVerifyCommand(GenericContainer<?> container, String... command) throws IOException, InterruptedException {

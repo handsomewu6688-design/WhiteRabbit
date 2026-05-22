@@ -33,7 +33,6 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -67,7 +66,7 @@ class SourceDataScanOracleIT {
     public static void startContainer() {
         String skipOracleTests = System.getenv(SKIP_ORACLE_TESTS);
         assumeTrue(!(StringUtils.isNotEmpty(skipOracleTests) && skipOracleTests.matches("true")),
-                String.format("Skipping Oracle tests, triggered by environment variable %s", SKIP_ORACLE_TESTS));
+			"Skipping Oracle tests, triggered by environment variable %s".formatted(SKIP_ORACLE_TESTS));
 
         oracleContainer = new OracleContainer("gvenzl/oracle-xe:11.2.0.2-slim-faststart")
                 .withReuse(true)
@@ -108,7 +107,7 @@ class SourceDataScanOracleIT {
         DbSettings dbSettings = getTestDbSettings();
 
         sourceDataScan.process(dbSettings, outFile.toString());
-        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(outFile, Paths.get(referenceScanReport.toURI()), DbType.ORACLE));
+        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(outFile, Path.of(referenceScanReport.toURI()), DbType.ORACLE));
     }
 
     private void loadData() {
@@ -128,7 +127,7 @@ class SourceDataScanOracleIT {
                         values[values.length - 1] = "";
                     }
                     // Oracle INSERT needs quotes around the values
-                    String insertSql = String.format("INSERT INTO %s.%s VALUES('%s');", dbSettings.database, tableName, String.join("','", values));
+                    String insertSql = "INSERT INTO %s.%s VALUES('%s');".formatted(dbSettings.database, tableName, String.join("','", values));
                     richConnection.execute(insertSql);
                 }
             } catch (IOException | URISyntaxException e) {
@@ -138,7 +137,7 @@ class SourceDataScanOracleIT {
     }
 
     private InputStreamReader getResourcePath(String tableName) throws URISyntaxException, IOException {
-        String resourceName = String.format("scan_data/%s-no-header.csv", tableName);
+        String resourceName = "scan_data/%s-no-header.csv".formatted(tableName);
 
         ClassLoader classLoader = getClass().getClassLoader();
         File file = new File(Objects.requireNonNull(classLoader.getResource(resourceName)).toURI());
@@ -156,7 +155,7 @@ class SourceDataScanOracleIT {
         dbSettings.dbType = DbType.ORACLE;
         dbSettings.sourceType = DbSettings.SourceType.DATABASE;
         //dbSettings.server = oracleContainer.getJdbcUrl();
-        dbSettings.server = String.format("%s:%s/%s", oracleContainer.getHost(), oracleContainer.getOraclePort(), "XE");
+        dbSettings.server = "%s:%s/%s".formatted(oracleContainer.getHost(), oracleContainer.getOraclePort(), "XE");
         if (dbSettings.server.toLowerCase().contains("thin")) {
             dbSettings.server = dbSettings.server.replace("/test", ":test").replace("@", "");
         }

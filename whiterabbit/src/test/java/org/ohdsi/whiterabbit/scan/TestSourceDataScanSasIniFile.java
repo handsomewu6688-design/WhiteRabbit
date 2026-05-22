@@ -33,7 +33,6 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -47,7 +46,7 @@ class TestSourceDataScanSasIniFile {
         URL iniTemplate = TestSourceDataScanSasIniFile.class.getClassLoader().getResource("scan_data/sas.ini.template");
         URL referenceScanReport = TestSourceDataScanSasIniFile.class.getClassLoader().getResource("scan_data/ScanReport-reference-v0.10.7-sas.xlsx");
         assertNotNull(iniTemplate);
-        String content = new String(Files.readAllBytes(Paths.get(iniTemplate.toURI())), charset);
+        String content = new String(Files.readAllBytes(Path.of(iniTemplate.toURI())), charset);
         content = content.replace("%WORKING_FOLDER%", tempDir.toString());
         FileUtils.copyDirectory(
                 new File(Objects.requireNonNull(TestSourceDataScanSasIniFile.class.getClassLoader().getResource("examples/wr_input_sas")).toURI()),
@@ -55,6 +54,6 @@ class TestSourceDataScanSasIniFile {
         Files.write(iniFile, content.getBytes(charset));
         WhiteRabbitMain wrMain = new WhiteRabbitMain(false, new String[]{"-ini", iniFile.toAbsolutePath().toString()});
         assertNotNull(referenceScanReport);
-        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Paths.get(referenceScanReport.toURI()), DbType.SAS7BDAT));
+        assertTrue(ScanTestUtils.scanResultsSheetMatchesReference(tempDir.resolve("ScanReport.xlsx"), Path.of(referenceScanReport.toURI()), DbType.SAS7BDAT));
     }
 }

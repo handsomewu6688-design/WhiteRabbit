@@ -44,7 +44,7 @@ public enum DatabricksHandler implements JdbcStorageHandler {
 
     @Override
     public String getTableSizeQuery(String tableName) {
-        return String.format("SELECT COUNT(*) FROM %s;", resolveTableName(tableName));
+        return "SELECT COUNT(*) FROM %s;".formatted(resolveTableName(tableName));
     }
 
     @Override
@@ -65,7 +65,7 @@ public enum DatabricksHandler implements JdbcStorageHandler {
 
     @Override
     public String getTablesQuery(String database) {
-        String getTablesQuery = String.format("SHOW TABLES IN %s.%s", configuration.getValue(DATABRICKS_CATALOG), configuration.getValue(DATABRICKS_SCHEMA));
+        String getTablesQuery = "SHOW TABLES IN %s.%s".formatted(configuration.getValue(DATABRICKS_CATALOG), configuration.getValue(DATABRICKS_SCHEMA));
         return getTablesQuery;
     }
 
@@ -81,7 +81,7 @@ public enum DatabricksHandler implements JdbcStorageHandler {
     public static String getRowSampleQueryStaticForResolvedTableName(String tableName, long rowCount, long sampleSize) {
         // sample query example: SELECT * FROM test TABLESAMPLE (30 PERCENT) REPEATABLE (123);
         int percentage = (int) Math.min(Math.max(Math.ceil((double) sampleSize / rowCount * 100), 1), 100);
-        String query = String.format("SELECT * FROM %s TABLESAMPLE (%d PERCENT) REPEATABLE (20250318) LIMIT %d", tableName, percentage, sampleSize);
+        String query = "SELECT * FROM %s TABLESAMPLE (%d PERCENT) REPEATABLE (20250318) LIMIT %d".formatted(tableName, percentage, sampleSize);
         logger.info("DatabricksHandler sample query: {}", query);
         return query;
     }
@@ -107,7 +107,7 @@ public enum DatabricksHandler implements JdbcStorageHandler {
 
     @Override
     public String getFieldsInformationQuery(String table) {
-        return String.format("DESCRIBE TABLE %s;", resolveTableName(table));
+        return "DESCRIBE TABLE %s;".formatted(resolveTableName(table));
     }
 
     @Override
@@ -177,8 +177,8 @@ public enum DatabricksHandler implements JdbcStorageHandler {
                                     ValidationFeedback feedback = new ValidationFeedback();
                                     if (StringUtils.isNotEmpty(field.getValue())) {
                                         if (!allowedValues.contains(field.getValue().toLowerCase())) {
-                                            feedback.addError(String.format("%s (%s)", ERROR_VALUE_CAN_ONLY_BE_ONE_OF,
-                                                    String.join(", ", allowedValues)), field);
+                                            feedback.addError("%s (%s)".formatted(ERROR_VALUE_CAN_ONLY_BE_ONE_OF,
+												String.join(", ", allowedValues)), field);
                                         } else {
                                             field.setValue(field.getValue().toLowerCase());
                                         }
@@ -228,10 +228,10 @@ public enum DatabricksHandler implements JdbcStorageHandler {
 
         DbSettings dbSettings = new DbSettings();
         dbSettings.dbType = DbType.DATABRICKS;
-        dbSettings.server = String.format("%s:443/default;transportMode=http;ssl=1;AuthMech=3;httpPath=%s;", configuration.getValue(DATABRICKS_SERVER), configuration.getValue(DATABRICKS_HTTP_PATH));
+        dbSettings.server = "%s:443/default;transportMode=http;ssl=1;AuthMech=3;httpPath=%s;".formatted(configuration.getValue(DATABRICKS_SERVER), configuration.getValue(DATABRICKS_HTTP_PATH));
         configuration.catalog = configuration.getValue(DATABRICKS_CATALOG);
         configuration.schema = configuration.getValue(DATABRICKS_SCHEMA);
-        dbSettings.database = String.format("%s.%s", configuration.catalog, configuration.schema);
+        dbSettings.database = "%s.%s".formatted(configuration.catalog, configuration.schema);
         dbSettings.domain = dbSettings.database;
         dbSettings.user = null; // no user for Databricks
         dbSettings.password = configuration.getValue(DATABRICKS_PERSONAL_ACCESS_TOKEN);
@@ -272,7 +272,7 @@ public enum DatabricksHandler implements JdbcStorageHandler {
     }
     private static String appendParameterIfSet(String url, String name, String value) {
         if (!StringUtils.isEmpty(value)) {
-            return String.format("%s%s%s=%s", url, (url.endsWith(";") ? "" : ";"), name, value);
+            return "%s%s%s=%s".formatted(url, (url.endsWith(";") ? "" : ";"), name, value);
         }
         return url;
         /*else {
@@ -281,7 +281,7 @@ public enum DatabricksHandler implements JdbcStorageHandler {
     }
 
     private String resolveTableName(String tableName) {
-        String resolvedTableName = String.format("%s.%s.%s", configuration.getValue(DATABRICKS_CATALOG), configuration.getValue(DATABRICKS_SCHEMA), tableName);
+        String resolvedTableName = "%s.%s.%s".formatted(configuration.getValue(DATABRICKS_CATALOG), configuration.getValue(DATABRICKS_SCHEMA), tableName);
         return resolvedTableName;
     }
 }

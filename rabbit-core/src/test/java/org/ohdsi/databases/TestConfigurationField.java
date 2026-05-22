@@ -59,13 +59,13 @@ class TestConfigurationField {
         ValidationFeedback feedback = configuration.validateAll();
         assertEquals(0, feedback.getWarnings().size());
         assertEquals(3, feedback.getErrors().size());
-        String expectedErrorKey = String.format(VALUE_REQUIRED_FORMAT_STRING, REQUIRED_FIELD, REQUIRED_FIELD);
+        String expectedErrorKey = VALUE_REQUIRED_FORMAT_STRING.formatted(REQUIRED_FIELD, REQUIRED_FIELD);
         assertTrue(feedback.getErrors().containsKey(expectedErrorKey));
         assertTrue(feedback.getErrors().get(expectedErrorKey).get(0).name.equalsIgnoreCase(REQUIRED_FIELD));
-        expectedErrorKey = String.format(VALUE_REQUIRED_FORMAT_STRING, REQUIRED_INTEGER_FIELD, REQUIRED_INTEGER_FIELD);
+        expectedErrorKey = VALUE_REQUIRED_FORMAT_STRING.formatted(REQUIRED_INTEGER_FIELD, REQUIRED_INTEGER_FIELD);
         assertTrue(feedback.getErrors().containsKey(expectedErrorKey));
         assertTrue(feedback.getErrors().get(expectedErrorKey).get(0).name.equalsIgnoreCase(REQUIRED_INTEGER_FIELD));
-        expectedErrorKey = String.format(VALUE_REQUIRED_FORMAT_STRING, REQUIRED_YESNO_FIELD, REQUIRED_YESNO_FIELD);
+        expectedErrorKey = VALUE_REQUIRED_FORMAT_STRING.formatted(REQUIRED_YESNO_FIELD, REQUIRED_YESNO_FIELD);
         assertTrue(feedback.getErrors().containsKey(expectedErrorKey));
         assertTrue(feedback.getErrors().get(expectedErrorKey).get(0).name.equalsIgnoreCase(REQUIRED_YESNO_FIELD));
 
@@ -84,13 +84,13 @@ class TestConfigurationField {
         feedback = configuration.validateAll();
         assertEquals(0, feedback.getWarnings().size());
         assertEquals(3, feedback.getErrors().size());
-        expectedErrorKey = String.format(INTEGER_VALUE_REQUIRED_FORMAT_STRING, REQUIRED_INTEGER_FIELD, REQUIRED_INTEGER_FIELD);
+        expectedErrorKey = INTEGER_VALUE_REQUIRED_FORMAT_STRING.formatted(REQUIRED_INTEGER_FIELD, REQUIRED_INTEGER_FIELD);
         assertTrue(feedback.getErrors().containsKey(expectedErrorKey));
         assertTrue(feedback.getErrors().get(expectedErrorKey).get(0).name.equalsIgnoreCase(REQUIRED_INTEGER_FIELD));
-        expectedErrorKey = String.format(ONLY_YESNO_ALLOWED_FORMAT_STRING, REQUIRED_YESNO_FIELD, REQUIRED_YESNO_FIELD);
+        expectedErrorKey = ONLY_YESNO_ALLOWED_FORMAT_STRING.formatted(REQUIRED_YESNO_FIELD, REQUIRED_YESNO_FIELD);
         assertTrue(feedback.getErrors().containsKey(expectedErrorKey));
         assertTrue(feedback.getErrors().get(expectedErrorKey).get(0).name.equalsIgnoreCase(REQUIRED_YESNO_FIELD));
-        expectedErrorKey = String.format(ONLY_YESNO_ALLOWED_FORMAT_STRING, OPTIONAL_YESNO_FIELD, OPTIONAL_YESNO_FIELD);
+        expectedErrorKey = ONLY_YESNO_ALLOWED_FORMAT_STRING.formatted(OPTIONAL_YESNO_FIELD, OPTIONAL_YESNO_FIELD);
         assertTrue(feedback.getErrors().containsKey(expectedErrorKey));
         assertTrue(feedback.getErrors().get(expectedErrorKey).get(0).name.equalsIgnoreCase(OPTIONAL_YESNO_FIELD));
 

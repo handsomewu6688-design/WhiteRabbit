@@ -17,12 +17,7 @@
  ******************************************************************************/
 package org.ohdsi.utilities.files;
 
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,6 +37,7 @@ import org.slf4j.LoggerFactory;
 public class QuickAndDirtyXlsxReader extends ArrayList<Sheet> {
 
 	static Logger logger = LoggerFactory.getLogger(QuickAndDirtyXlsxReader.class);
+	@Serial
 	private static final long serialVersionUID = 25124428448185386L;
 	private static final Pattern DOUBLE_IGNORE_PATTERN = Pattern.compile("[<>= ]+");
 
@@ -526,6 +522,7 @@ public class QuickAndDirtyXlsxReader extends ArrayList<Sheet> {
 	}
 
 	public class Sheet extends ArrayList<Row> {
+		@Serial
 		private static final long	serialVersionUID	= -8597151681911998153L;
 		private String				name;
 		private int					order;
@@ -561,6 +558,7 @@ public class QuickAndDirtyXlsxReader extends ArrayList<Sheet> {
 	}
 
 	public class Row extends ArrayList<String> {
+		@Serial
 		private static final long	serialVersionUID	= -6391290892840364766L;
 		private final Sheet sheet;
 

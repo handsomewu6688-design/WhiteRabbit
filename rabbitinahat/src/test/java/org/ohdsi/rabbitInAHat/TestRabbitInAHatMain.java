@@ -60,7 +60,7 @@ public class TestRabbitInAHatMain {
     private final static int HEIGHT = 1080;
     @BeforeAll
     public static void setupOnce() {
-        System.setProperty("cacio.managed.screensize", String.format("%sx%s", WIDTH, HEIGHT));
+        System.setProperty("cacio.managed.screensize", "%sx%s".formatted(WIDTH, HEIGHT));
     }
 
     @BeforeEach
@@ -214,7 +214,7 @@ public class TestRabbitInAHatMain {
 
     LabeledRectangle findMappableItem(List<LabeledRectangle> items, String name) {
         LabeledRectangle[] matchingItems = items.stream().filter(i -> i.getItem().getName().equals(name)).toArray(LabeledRectangle[]::new);
-        assertEquals(String.format("There should be exactly 1 item with name %s", name), 1, matchingItems.length);
+        assertEquals("There should be exactly 1 item with name %s".formatted(name), 1, matchingItems.length);
 
         return matchingItems[0];
     }
@@ -222,7 +222,7 @@ public class TestRabbitInAHatMain {
     Arrow findMapping(List<Arrow> mappings, String source, String target) {
         Arrow[] matchingMappings = mappings.stream().filter(m -> m.getSource().getItem().getName().equals(source) &&
                 m.getTarget().getItem().getName().equals(target)).toArray(Arrow[]::new);
-        assertEquals(String.format("Mapping from %s to %s is expected to exists", source, target),
+        assertEquals("Mapping from %s to %s is expected to exists".formatted(source, target),
                 1, matchingMappings.length);
 
         return matchingMappings[0];
@@ -236,7 +236,7 @@ public class TestRabbitInAHatMain {
 
     private void createAndVerifyTableMapping(MappingPanel tablesPanel, String source, String target) {
         // pre: source and target must not be connected
-        assertEquals(String.format("A mapping between source '%s' and target '%s' should not yet exist.", source, target),
+        assertEquals("A mapping between source '%s' and target '%s' should not yet exist.".formatted(source, target),
                 0,
                  tablesPanel.getArrows()
                          .stream()

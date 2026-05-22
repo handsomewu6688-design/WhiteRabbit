@@ -17,6 +17,7 @@
  ******************************************************************************/
 package org.ohdsi.rabbitInAHat.dataModel;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,6 +29,7 @@ public class ItemToItemMap implements Serializable {
 	private Map<String, String>	extraFieldToValue	= new HashMap<String, String>();
 	private String				comment				= "";
 	private String				logic				= "";
+	@Serial
 	private static final long	serialVersionUID	= -7803242002700513410L;
 	private boolean				isCompleted			= false;
 	
@@ -57,8 +59,8 @@ public class ItemToItemMap implements Serializable {
 	}
 	
 	public boolean equals(Object other) {
-		if (other instanceof ItemToItemMap) {
-			return (((ItemToItemMap) other).sourceItem.getName().equals(sourceItem.getName()) && ((ItemToItemMap) other).cdmItem.getName().equals(cdmItem.getName()));
+		if (other instanceof ItemToItemMap map) {
+			return (map.sourceItem.getName().equals(sourceItem.getName()) && map.cdmItem.getName().equals(cdmItem.getName()));
 		} else
 			return false;
 	}

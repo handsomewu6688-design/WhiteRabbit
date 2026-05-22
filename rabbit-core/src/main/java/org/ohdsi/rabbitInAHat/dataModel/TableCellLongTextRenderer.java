@@ -19,6 +19,7 @@ package org.ohdsi.rabbitInAHat.dataModel;
 
 import java.awt.Component;
 import java.awt.Insets;
+import java.io.Serial;
 
 import javax.swing.JTable;
 import javax.swing.JTextArea;
@@ -37,6 +38,7 @@ public class TableCellLongTextRenderer extends DefaultTableCellRenderer implemen
 	/**
 	 * 
 	 */
+	@Serial
 	private static final long serialVersionUID = 7920163334647774178L;
 
 	@Override

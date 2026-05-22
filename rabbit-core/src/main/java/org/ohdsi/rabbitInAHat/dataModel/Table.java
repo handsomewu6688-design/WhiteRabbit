@@ -17,6 +17,7 @@
  ******************************************************************************/
 package org.ohdsi.rabbitInAHat.dataModel;
 
+import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +31,7 @@ public class Table implements MappableItem, Comparable {
 	private String				comment				= "";
 	private List<Field>			fields				= new ArrayList<Field>();
 	private boolean				isStem				= false;
+	@Serial
 	private static final long	serialVersionUID	= 8866500385429215492L;
 
 	public Table() {

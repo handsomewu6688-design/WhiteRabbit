@@ -275,7 +275,7 @@ public class ETLMarkupDocumentGenerator {
 		}
 
 		public void addFileLink(String targetName) {
-			lines.add(String.format("[%1$s](%1$s.md)", targetName));
+			lines.add("[%1$s](%1$s.md)".formatted(targetName));
 			lines.add("");
 		}
 
@@ -386,7 +386,7 @@ public class ETLMarkupDocumentGenerator {
 		}
 
 		public void addFileLink(String targetName) {
-			lines.add(String.format("<ul><a href=\"%1$s.html\">%1$s</a></ul>", targetName));
+			lines.add("<ul><a href=\"%1$s.html\">%1$s</a></ul>".formatted(targetName));
 			lines.add("");
 		}
 
